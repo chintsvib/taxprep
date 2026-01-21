@@ -14,15 +14,18 @@ def safe_int(value):
 
 
 def extract_wages(text):
-    patterns = [
-        r"Wages[, ]+salaries[, ]+tips[^\d]*([\d,]+)",
-        r"Line\s*1[^\d]*([\d,]+)"
-    ]
-    for p in patterns:
-        m = re.search(p, text, re.IGNORECASE)
-        if m:
-            return safe_int(m.group(1))
+    for line in text.splitlines():
+        if re.search(
+            r"Total amount from Form\(s\) W-2, box 1",
+            line,
+            re.IGNORECASE
+        ):
+            # grab all numbers on the line
+            numbers = re.findall(r"([\d,]+)", line)
+            if numbers:
+                return safe_int(numbers[-1])  # last number = wages
     return None
+
 
 
 def extract_agi(text):
@@ -54,16 +57,19 @@ def extract_taxable_income(text):
     return None
 
 def extract_filing_status(text):
-    statuses = [
-        "Single",
+    status_priority = [
         "Married filing jointly",
         "Married filing separately",
         "Head of household",
-        "Qualifying surviving spouse"
+        "Qualifying surviving spouse",
+        "Single"
     ]
-    for status in statuses:
-        if re.search(status, text, re.IGNORECASE):
+
+    for status in status_priority:
+        matches = re.findall(status, text, re.IGNORECASE)
+        if matches:
             return status
+
     return None
 
 
