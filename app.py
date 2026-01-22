@@ -2,6 +2,8 @@ from fastapi import FastAPI, UploadFile, File, Form
 import pdfplumber
 import io
 import re
+from fastapi.responses import FileResponse
+from draft_1040 import generate_draft_1040
 
 app = FastAPI()
 
@@ -120,3 +122,17 @@ async def extract_pdf(
             "standard_deduction": extract_standard_deduction(extracted_text)
         }
     }
+
+
+@app.post("/generate-draft-1040")
+async def generate_draft(payload: dict):
+    """
+    payload contains CONFIRMED values from Lovable
+    """
+    pdf_path = generate_draft_1040(payload)
+
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        filename="Draft_Form_1040.pdf"
+    )
